@@ -7,6 +7,8 @@ stock de forma segura, historial de movimientos, usuarios con roles y reportes d
 
 **Stack:** Node.js · TypeScript · Fastify · PostgreSQL (SQL escrito a mano, sin ORM) · JWT · TypeBox · Vitest · Docker · GitHub Actions
 
+**Demo en vivo:** https://stock-api-485f.onrender.com/docs (`admin@demo.com` / `demo1234`). Está en el plan gratuito de Render: la primera request puede tardar ~1 minuto en despertar el servidor.
+
 La documentación interactiva (Swagger / OpenAPI) se genera sola en `/docs`.
 
 ## Lo interesante
