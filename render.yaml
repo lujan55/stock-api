@@ -1,0 +1,22 @@
+# Blueprint de Render: crea la API y una base PostgreSQL gratuita.
+# En render.com → New → Blueprint → elegir este repo.
+services:
+  - type: web
+    name: stock-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stock-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Carga usuarios y productos de ejemplo si la base está vacía, para que la demo sea navegable.
+      - key: SEED_DEMO
+        value: "true"
+
+databases:
+  - name: stock-db
+    plan: free

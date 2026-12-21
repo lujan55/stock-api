@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # Levanta la imagen de producción contra un PostgreSQL real y prueba un pedido de punta a punta.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t stock-api .
+      - run: |
+          docker run -d --network host --name api \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres \
+            -e JWT_SECRET=ci-secret-that-is-long-enough-for-hs256-ok \
+            -e SEED_DEMO=true -e PORT=3000 stock-api
+          for i in $(seq 1 30); do curl -fs localhost:3000/health && break; sleep 1; done
+          TOKEN=$(curl -fs -X POST localhost:3000/auth/login -H 'content-type: application/json' \
+            -d '{"email":"admin@demo.com","password":"demo1234"}' | jq -r .token)
+          curl -fs -X POST localhost:3000/orders -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            -d '{"customerName":"CI","items":[{"productId":1,"quantity":1}]}' | jq .
+          curl -fs localhost:3000/reports/sales -H "authorization: Bearer $TOKEN" | jq .
+      - if: always()
+        run: docker logs api
