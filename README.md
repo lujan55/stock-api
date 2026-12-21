@@ -76,8 +76,11 @@ En CI, además, se construye la imagen Docker y se prueba un pedido contra Postg
 
 ## Deploy
 
-Incluye `Dockerfile` multi-etapa y un blueprint de [Render](https://render.com) (`render.yaml`)
-que crea la API y la base PostgreSQL con un `JWT_SECRET` generado.
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/lujan55/stock-api)
+
+Incluye `Dockerfile` multi-etapa y un blueprint de [Render](https://render.com) (`render.yaml`) para la
+demo pública: PostgreSQL embebido con datos de ejemplo, que se reinicia limpio en cada arranque, y
+`JWT_SECRET` generado. Para datos persistentes alcanza con definir `DATABASE_URL` con una PostgreSQL real.
 Las migraciones corren solas al arrancar y quedan registradas en `schema_migrations`.
 
 ## Estructura

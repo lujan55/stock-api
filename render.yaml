@@ -1,5 +1,10 @@
-# Blueprint de Render: crea la API y una base PostgreSQL gratuita.
-# En render.com → New → Blueprint → elegir este repo.
+# Blueprint de Render para la demo pública (plan gratuito).
+# En render.com → New → Blueprint → elegir este repo, o usar el botón "Deploy to Render" del README.
+#
+# Sin DATABASE_URL la API usa PostgreSQL embebido (PGlite) en memoria y carga datos de ejemplo:
+# no depende de una base externa (las PostgreSQL gratuitas de Render vencen a los 30 días),
+# y la demo se reinicia limpia en cada arranque. Para datos persistentes, definí DATABASE_URL
+# con una PostgreSQL real (Render, Neon, Supabase…): el código es el mismo.
 services:
   - type: web
     name: stock-api
@@ -7,16 +12,7 @@ services:
     plan: free
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: stock-db
-          property: connectionString
-      - key: JWT_SECRET
-        generateValue: true
-      # Carga usuarios y productos de ejemplo si la base está vacía, para que la demo sea navegable.
       - key: SEED_DEMO
         value: "true"
-
-databases:
-  - name: stock-db
-    plan: free
+      - key: JWT_SECRET
+        generateValue: true
